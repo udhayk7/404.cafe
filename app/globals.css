@@ -1,0 +1,84 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: #FDF8F0;
+    --foreground: #2A1A17;
+
+    --card: #FFFFFF;
+    --card-foreground: #2A1A17;
+
+    --popover: #FFFFFF;
+    --popover-foreground: #2A1A17;
+
+    --primary: #8B1E1E;
+    --primary-foreground: #FFFDF9;
+
+    --secondary: #FAF4EA;
+    --secondary-foreground: #8B1E1E;
+
+    --muted: #F5EEDB;
+    --muted-foreground: #7A6A65;
+
+    --accent: #FAF4EA;
+    --accent-foreground: #8B1E1E;
+
+    --destructive: #DC2626;
+    --destructive-foreground: #FFFFFF;
+
+    --border: #EFE3D3;
+    --input: #EFE3D3;
+    --ring: #8B1E1E;
+
+    --radius: 0.75rem;
+
+    --diner-cream: #FDF8F0;
+    --diner-cream-light: #FFFDF9;
+    --diner-burgundy: #8B1E1E;
+    --diner-red: #B91C1C;
+    --diner-espresso: #2A1A17;
+    --diner-mustard: #D97706;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+  h1, h2, h3, .font-display {
+    font-family: var(--font-serif), 'Playfair Display', Georgia, Cambria, 'Times New Roman', serif;
+    letter-spacing: -0.02em;
+  }
+}
+
+/* 404.cafe Retro American Diner Checkerboard Motifs */
+.checkerboard-burgundy {
+  background-image: conic-gradient(#8B1E1E 90deg, #FDF8F0 90deg 180deg, #8B1E1E 180deg 270deg, #FDF8F0 270deg);
+  background-size: 14px 14px;
+}
+
+.checkerboard-espresso {
+  background-image: conic-gradient(#2A1A17 90deg, #FDF8F0 90deg 180deg, #2A1A17 180deg 270deg, #FDF8F0 270deg);
+  background-size: 14px 14px;
+}
+
+.checkerboard-subtle {
+  background-image: conic-gradient(#EFE3D3 90deg, #FFFDF9 90deg 180deg, #EFE3D3 180deg 270deg, #FFFDF9 270deg);
+  background-size: 12px 12px;
+}
+
+/* Smooth Touch Scrolling on Mobile */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
