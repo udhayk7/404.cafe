@@ -79,7 +79,12 @@ export function CustomerFooter() {
 
         {/* Bottom Bar */}
         <div className="pt-6 border-t border-diner-espresso-800/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-diner-espresso-500">
-          <p>© {new Date().getFullYear()} 404.cafe. All rights reserved.</p>
+          <div className="flex flex-col items-center sm:items-start gap-1 text-center sm:text-left">
+            <p className="text-diner-espresso-300 font-medium">
+              404.cafe is owned and operated by Udhay Krishna.
+            </p>
+            <p>© {new Date().getFullYear()} 404.cafe. All rights reserved.</p>
+          </div>
           <p className="flex items-center gap-1">
             Built for burger lovers with <Heart className="w-3.5 h-3.5 text-diner-burgundy-500 fill-diner-burgundy-500 inline" /> & hot flat-tops.
           </p>
