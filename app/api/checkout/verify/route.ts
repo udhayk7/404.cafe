@@ -275,7 +275,7 @@ async function handleVerification(orderRef: string | null | undefined) {
         status: "EXPIRED",
         canRetry: false,
         orderId: order.id,
-        message: "This payment session has expired. Please place a new order.",
+        message: "Your payment was unsuccessful. Please try again when payment services are available.",
       });
     }
 
@@ -293,8 +293,8 @@ async function handleVerification(orderRef: string | null | undefined) {
         trackingToken: order.tracking_token,
         merchantOrderId: payment.merchant_order_id,
         message: isUserDropped
-          ? "Payment was cancelled. You can try again or select another payment method."
-          : "Previous payment attempt was declined. You can retry with another payment method.",
+          ? "Your payment was cancelled."
+          : "Your payment was unsuccessful. Please try again when payment services are available.",
       });
     }
 
@@ -307,10 +307,10 @@ async function handleVerification(orderRef: string | null | undefined) {
       orderToken: order.order_token,
       trackingToken: order.tracking_token,
       merchantOrderId: payment.merchant_order_id,
-      message: "Payment confirmation is currently pending with your bank.",
+      message: "We are checking your payment status. Please do not make another payment until your status is confirmed.",
     });
   } catch (err: any) {
-    console.warn("Cashfree server-to-server verification check failed:", err?.message);
+    console.warn("Payment verification check failed:", err?.message);
     return NextResponse.json({
       success: true,
       status: payment.payment_status === "SUCCESS" ? "PAID" : "PENDING",
@@ -319,7 +319,7 @@ async function handleVerification(orderRef: string | null | undefined) {
       orderToken: order.order_token,
       trackingToken: order.tracking_token,
       merchantOrderId: payment.merchant_order_id,
-      message: "Checking payment status...",
+      message: "We are checking your payment status. Please do not make another payment until your status is confirmed.",
     });
   }
 }

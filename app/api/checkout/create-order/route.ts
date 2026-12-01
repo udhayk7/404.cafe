@@ -134,6 +134,23 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // Enforce backend payment availability guard in production before creating any pending order or stock hold
+    const isPaymentConfigured =
+      Boolean(process.env.CASHFREE_APP_ID && process.env.CASHFREE_SECRET_KEY);
+    const isPaymentEnabled =
+      process.env.NODE_ENV !== "production" || process.env.PAYMENTS_ENABLED === "true";
+
+    if (!isPaymentEnabled || !isPaymentConfigured) {
+      return NextResponse.json(
+        {
+          success: false,
+          error:
+            "Online payments are temporarily unavailable. For ordering assistance, please contact us at +91 97785 68601.",
+        },
+        { status: 503 }
+      );
+    }
+
     const quote = validationResult.quote;
     const customer = validationResult.customer;
     const totalAmountPaise = quote.totalAmountPaise ?? toPaise(quote.totalAmount);
@@ -370,8 +387,8 @@ export async function POST(req: NextRequest) {
         {
           success: false,
           error: isConfigIssue
-            ? "Online payments are currently being activated. Please call +91 9778568601 for order assistance."
-            : "Failed to initiate payment session. Please try again.",
+            ? "Online payments are temporarily unavailable. For ordering assistance, please contact us at +91 97785 68601."
+            : "Your payment was unsuccessful. Please try again when payment services are available.",
         },
         { status: isConfigIssue ? 503 : 502 }
       );
@@ -418,7 +435,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       {
         success: false,
-        error: "An unexpected server error occurred while preparing your order.",
+        error: "Something went wrong. Please try again later.",
       },
       { status: 500 }
     );

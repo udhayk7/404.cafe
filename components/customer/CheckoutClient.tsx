@@ -28,7 +28,11 @@ import type {
   CheckoutQuote,
 } from "@/types/checkout";
 
-export function CheckoutClient() {
+export function CheckoutClient({
+  isOnlinePaymentAvailable = false,
+}: {
+  isOnlinePaymentAvailable?: boolean;
+}) {
   const { items, subtotal, totalItems, isLoaded } = useCart();
 
   const [orderType, setOrderType] = useState<"dine_in" | "takeaway">("takeaway");
@@ -179,6 +183,14 @@ export function CheckoutClient() {
     setGeneralError(null);
 
     try {
+      if (!isOnlinePaymentAvailable) {
+        setPaymentError(
+          "Online payments are temporarily unavailable. For ordering assistance, please contact us at +91 97785 68601."
+        );
+        setIsInitiatingPayment(false);
+        return;
+      }
+
       const payload = {
         orderType,
         customer: {
@@ -228,10 +240,8 @@ export function CheckoutClient() {
         redirectTarget: "_self",
       });
     } catch (err: any) {
-      console.error("Cashfree checkout initiation failed:", err);
-      setPaymentError(
-        err?.message || "An unexpected error occurred while launching payment. Please try again."
-      );
+      console.error("Checkout initiation failed:", err);
+      setPaymentError("Something went wrong. Please try again later.");
       setIsInitiatingPayment(false);
     }
   };
@@ -647,7 +657,7 @@ export function CheckoutClient() {
         )}
       </div>
 
-      {/* Verified Intermediate State Modal (Stage 5A Complete Gate) */}
+      {/* Order Review Modal */}
       {showVerifiedModal && validatedQuote && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
           <div className="bg-[#FDF8F0] border-2 border-[#8B1E1E] rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl relative flex flex-col gap-4 max-h-[90vh] overflow-y-auto">
@@ -657,20 +667,20 @@ export function CheckoutClient() {
                 <CheckCircle2 className="w-7 h-7" />
               </div>
               <span className="text-[11px] font-bold uppercase tracking-widest text-green-700">
-                Order Validation Successful
+                Order Details Confirmed
               </span>
               <h2 className="font-script font-bold text-2xl sm:text-3xl text-[#220707] mt-0.5">
-                Stage 5A Foundation Verified
+                Review Your Order
               </h2>
               <p className="text-xs text-[#523A36] mt-1 max-w-xs mx-auto">
-                The server has independently verified your cart items, canonical prices, and dining details.
+                Please review your order details before proceeding.
               </p>
             </div>
 
-            {/* Verified Quote Breakdown */}
+            {/* Order Breakdown */}
             <div className="p-4 rounded-2xl bg-[#FAF4EA] border border-[#8B1E1E]/20 space-y-2.5 text-xs">
               <div className="flex justify-between items-center pb-2 border-b border-[#8B1E1E]/10">
-                <span className="font-bold text-[#220707]">Guest Information</span>
+                <span className="font-bold text-[#220707]">Customer Details</span>
                 <span className="text-[11px] font-mono text-[#8B1E1E]">
                   {orderType === "takeaway" ? "🥡 Takeaway" : "🍽️ Dine-in"}
                 </span>
@@ -698,35 +708,51 @@ export function CheckoutClient() {
                 )}
               </div>
 
+              {/* Ordered Products & Quantities */}
+              <div className="pt-2 border-t border-[#8B1E1E]/10 space-y-1.5">
+                <p className="font-bold text-[#220707] text-[11px]">Order Summary</p>
+                {validatedQuote.items.map((item, idx) => (
+                  <div key={`${item.variantId}-${idx}`} className="flex justify-between gap-2 text-[11px] text-[#523A36]">
+                    <span>
+                      <strong className="text-[#220707]">{item.quantity}x</strong> {item.productName}
+                      {item.variantName ? ` (${item.variantName})` : ""}
+                    </span>
+                    <span className="font-mono font-semibold text-[#220707] shrink-0">
+                      {formatCurrency(item.lineSubtotal)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
               <div className="pt-2 border-t border-[#8B1E1E]/10 space-y-1 text-xs">
                 <div className="flex justify-between text-[#523A36]">
-                  <span>Verified Subtotal ({validatedQuote.items.length} items)</span>
+                  <span>Subtotal ({validatedQuote.items.length} items)</span>
                   <span className="font-mono font-bold text-[#220707]">
                     {formatCurrency(validatedQuote.itemsSubtotal)}
                   </span>
                 </div>
 
-                <div className="flex justify-between text-[#523A36]">
-                  <span>GST ({validatedQuote.taxPercentage}%)</span>
-                  <span className="font-mono">
-                    {validatedQuote.isTaxEnabled
-                      ? formatCurrency(validatedQuote.taxAmount)
-                      : "₹0.00 (Disabled)"}
-                  </span>
-                </div>
+                {validatedQuote.isTaxEnabled && validatedQuote.taxAmount > 0 && (
+                  <div className="flex justify-between text-[#523A36]">
+                    <span>Taxes ({validatedQuote.taxPercentage}%)</span>
+                    <span className="font-mono">
+                      {formatCurrency(validatedQuote.taxAmount)}
+                    </span>
+                  </div>
+                )}
 
-                <div className="flex justify-between text-[#523A36]">
-                  <span>Packaging Fee</span>
-                  <span className="font-mono">
-                    {validatedQuote.isPackagingFeeEnabled
-                      ? formatCurrency(validatedQuote.packagingFeeAmount)
-                      : "₹0.00 (Disabled)"}
-                  </span>
-                </div>
+                {validatedQuote.isPackagingFeeEnabled && validatedQuote.packagingFeeAmount > 0 && (
+                  <div className="flex justify-between text-[#523A36]">
+                    <span>Packaging Charges</span>
+                    <span className="font-mono">
+                      {formatCurrency(validatedQuote.packagingFeeAmount)}
+                    </span>
+                  </div>
+                )}
 
                 <div className="pt-2 border-t border-[#8B1E1E]/20 flex justify-between items-baseline">
                   <span className="font-display font-bold text-sm text-[#220707]">
-                    Authoritative Total
+                    Total Payable
                   </span>
                   <span className="font-display font-black text-2xl text-[#8B1E1E]">
                     {formatCurrency(validatedQuote.totalAmount)}
@@ -735,29 +761,45 @@ export function CheckoutClient() {
               </div>
             </div>
 
-            {/* Payment Error Alert (if Cashfree initiation fails) */}
+            {/* Payment Error Alert */}
             {paymentError && (
               <div className="p-3.5 rounded-xl bg-red-50 border border-red-300 text-red-900 text-xs flex items-start gap-2.5 animate-in fade-in duration-150">
                 <AlertCircle className="w-4 h-4 text-red-700 shrink-0 mt-0.5" />
                 <div className="flex-1">
-                  <p className="font-bold text-red-950">Payment Initiation Error</p>
+                  <p className="font-bold text-red-950">Payment Unavailable</p>
                   <p className="mt-0.5 text-red-800 leading-relaxed text-[11px]">{paymentError}</p>
                 </div>
               </div>
             )}
 
-            {/* Cashfree Payment Gateway Secure Badge */}
-            <div className="p-3 rounded-xl bg-[#FAF4EA] border border-[#8B1E1E]/20 text-[#523A36] text-xs flex items-start gap-2.5">
-              <ShieldCheck className="w-4 h-4 text-green-700 shrink-0 mt-0.5" />
-              <div>
-                <p className="font-bold text-[#220707]">
-                  Secure Online Payment Gateway
-                </p>
-                <p className="mt-0.5 text-[#523A36] leading-relaxed text-[11px]">
-                  Server-verified settlement supporting UPI, Cards, and Netbanking.
-                </p>
+            {/* Payment Availability / Security Notice */}
+            {isOnlinePaymentAvailable ? (
+              <div className="p-3 rounded-xl bg-[#FAF4EA] border border-[#8B1E1E]/20 text-[#523A36] text-xs flex items-start gap-2.5">
+                <ShieldCheck className="w-4 h-4 text-green-700 shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-bold text-[#220707]">
+                    Secure Online Payment
+                  </p>
+                  <p className="mt-0.5 text-[#523A36] leading-relaxed text-[11px]">
+                    Supports UPI, Cards, and Netbanking with verified order confirmation.
+                  </p>
+                </div>
               </div>
-            </div>
+            ) : (
+              <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-xs flex items-start gap-2.5">
+                <AlertCircle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-bold">Online Payments Temporarily Unavailable</p>
+                  <p className="mt-0.5 text-amber-900 leading-relaxed text-[11px]">
+                    Online payments are temporarily unavailable. For ordering assistance, please contact us at{" "}
+                    <a href="tel:+919778568601" className="font-bold underline">
+                      +91 97785 68601
+                    </a>
+                    .
+                  </p>
+                </div>
+              </div>
+            )}
 
             {/* Modal Actions */}
             <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
@@ -772,9 +814,9 @@ export function CheckoutClient() {
               </Button>
               <Button
                 type="button"
-                disabled={isInitiatingPayment}
+                disabled={isInitiatingPayment || !isOnlinePaymentAvailable}
                 onClick={() => handlePayWithCashfree()}
-                className="flex-1 rounded-xl bg-[#8B1E1E] hover:bg-[#701515] text-[#FDF8F0] text-xs font-bold h-11 shadow-md flex items-center justify-center gap-1.5"
+                className="flex-1 rounded-xl bg-[#8B1E1E] hover:bg-[#701515] disabled:opacity-50 disabled:cursor-not-allowed text-[#FDF8F0] text-xs font-bold h-11 shadow-md flex items-center justify-center gap-1.5"
               >
                 {isInitiatingPayment ? (
                   <>
@@ -784,7 +826,11 @@ export function CheckoutClient() {
                 ) : (
                   <>
                     <CreditCard className="w-4 h-4 text-[#E5A83B]" />
-                    <span>Proceed to Pay {formatCurrency(validatedQuote.totalAmount)}</span>
+                    <span>
+                      {isOnlinePaymentAvailable
+                        ? `Proceed to Payment — ${formatCurrency(validatedQuote.totalAmount)}`
+                        : "Online Payments Unavailable"}
+                    </span>
                   </>
                 )}
               </Button>

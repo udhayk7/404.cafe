@@ -95,7 +95,7 @@ export function OrderConfirmedClient() {
       }
     } catch (err: any) {
       console.error("Verification request failed:", err);
-      setErrorMessage("Unable to verify payment with server. Please check your connection.");
+      setErrorMessage("Something went wrong. Please try again later.");
     } finally {
       setIsLoading(false);
     }
@@ -163,13 +163,13 @@ export function OrderConfirmedClient() {
             </div>
             <div>
               <span className="text-[11px] font-bold uppercase tracking-widest text-[#8B1E1E]">
-                Cashfree Gateway Verification
+                Payment Verification
               </span>
               <h2 className="font-script font-bold text-3xl sm:text-4xl text-[#220707] mt-1">
                 Verifying Payment...
               </h2>
               <p className="text-xs text-[#523A36] mt-2 max-w-xs mx-auto">
-                Authoritatively confirming payment settlement with the bank. Please do not refresh or close this page.
+                We are checking your payment status. Please do not make another payment until your status is confirmed.
               </p>
             </div>
           </div>
@@ -323,7 +323,7 @@ export function OrderConfirmedClient() {
                   </strong>
                 </span>
                 <span>
-                  Payment via: <strong className="text-[#220707]">Cashfree Payments</strong>
+                  Payment Status: <strong className="text-[#220707]">Confirmed</strong>
                 </span>
               </div>
               {data.orderDetails?.notes && (
@@ -435,7 +435,7 @@ export function OrderConfirmedClient() {
                 Payment Awaiting Confirmation
               </h2>
               <p className="text-xs text-amber-900 mt-2 max-w-sm mx-auto leading-relaxed">
-                Your payment is currently being processed by your bank or UPI app. Please do not re-pay. We will confirm your order as soon as verification completes.
+                We are checking your payment status. Please do not make another payment until your status is confirmed.
               </p>
             </div>
 
@@ -480,8 +480,9 @@ export function OrderConfirmedClient() {
                   {data.status === "USER_DROPPED" ? "Payment Window Closed" : "Attempt Declined"}
                 </h2>
                 <p className="text-xs text-amber-900 mt-2 max-w-sm mx-auto leading-relaxed">
-                  {data.message ||
-                    "Your payment attempt was not completed. Your order and held stock remain reserved. You can try again with another UPI app, card, or netbanking."}
+                  {data.status === "USER_DROPPED"
+                    ? "Your payment was cancelled."
+                    : "Your payment was unsuccessful. Please try again when payment services are available."}
                 </p>
               </div>
 
@@ -523,8 +524,9 @@ export function OrderConfirmedClient() {
                   Payment Session Expired
                 </h2>
                 <p className="text-xs text-red-900 mt-2 max-w-sm mx-auto leading-relaxed">
-                  {data.message ||
-                    "This payment session has expired or was cancelled. Held stock reservations have been safely released."}
+                  {data.status === "CANCELLED"
+                    ? "Your payment was cancelled."
+                    : "Your payment was unsuccessful. Please try again when payment services are available."}
                 </p>
               </div>
 
