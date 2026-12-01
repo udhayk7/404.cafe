@@ -22,8 +22,16 @@ const pacifico = Pacifico({
 });
 
 export const metadata: Metadata = {
-  title: "404.cafe — Artisan Smashed Burgers & Vintage Diner",
-  description: "Boutique burger joint serving handcrafted smashed burgers and crisp sides with retro American diner charm.",
+  metadataBase: new URL("https://404cafe.ugenix.in"),
+  title: {
+    default: "404.cafe — Smash Burgers & Mojitos in Thiruvalla, Kerala",
+    template: "%s | 404.cafe",
+  },
+  description:
+    "404.cafe in Thiruvalla, Kerala — fresh-to-order chicken & beef smash burgers, loaded burgers, and chilled mojitos. Open Saturday & Sunday, 4:00 PM – 9:00 PM.",
+  alternates: {
+    canonical: "/",
+  },
 };
 
 export default function RootLayout({

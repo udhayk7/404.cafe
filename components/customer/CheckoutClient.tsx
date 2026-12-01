@@ -751,10 +751,10 @@ export function CheckoutClient() {
               <ShieldCheck className="w-4 h-4 text-green-700 shrink-0 mt-0.5" />
               <div>
                 <p className="font-bold text-[#220707]">
-                  Official Cashfree Payment Gateway (Sandbox):
+                  Secure Online Payment Gateway
                 </p>
                 <p className="mt-0.5 text-[#523A36] leading-relaxed text-[11px]">
-                  Secure server-to-server settlement. Supports UPI, Cards, Netbanking, and Wallets with instantaneous verified confirmation.
+                  Server-verified settlement supporting UPI, Cards, and Netbanking.
                 </p>
               </div>
             </div>
@@ -779,12 +779,12 @@ export function CheckoutClient() {
                 {isInitiatingPayment ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Connecting to Cashfree...</span>
+                    <span>Initializing Payment...</span>
                   </>
                 ) : (
                   <>
                     <CreditCard className="w-4 h-4 text-[#E5A83B]" />
-                    <span>Pay {formatCurrency(validatedQuote.totalAmount)} via Cashfree</span>
+                    <span>Proceed to Pay {formatCurrency(validatedQuote.totalAmount)}</span>
                   </>
                 )}
               </Button>

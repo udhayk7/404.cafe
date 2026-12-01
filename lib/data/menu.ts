@@ -333,7 +333,7 @@ export async function getProductsByCategorySlug(
       }
     }
 
-    if (options.allowDemoPreview) {
+    if (options.allowDemoPreview && process.env.NODE_ENV !== "production") {
       const demoItems = DEMO_PRODUCTS.filter((item) => item.categorySlug === categorySlug);
       const demoFormatted: MenuProduct[] = demoItems.map((item) => ({
         id: item.id,
@@ -360,7 +360,7 @@ export async function getProductsByCategorySlug(
       throw err;
     }
 
-    if (options.allowDemoPreview) {
+    if (options.allowDemoPreview && process.env.NODE_ENV !== "production") {
       const demoItems = DEMO_PRODUCTS.filter((item) => item.categorySlug === categorySlug);
       const demoFormatted: MenuProduct[] = demoItems.map((item) => ({
         id: item.id,
@@ -467,7 +467,7 @@ export async function getAllActiveProducts(
       }
     }
 
-    if (options.allowDemoPreview) {
+    if (options.allowDemoPreview && process.env.NODE_ENV !== "production") {
       const demoFormatted: MenuProduct[] = DEMO_PRODUCTS.map((item) => ({
         id: item.id,
         categorySlug: item.categorySlug,
@@ -493,7 +493,7 @@ export async function getAllActiveProducts(
       throw err;
     }
 
-    if (options.allowDemoPreview) {
+    if (options.allowDemoPreview && process.env.NODE_ENV !== "production") {
       const demoFormatted: MenuProduct[] = DEMO_PRODUCTS.map((item) => ({
         id: item.id,
         categorySlug: item.categorySlug,
@@ -653,7 +653,7 @@ export async function getProductBySlug(
       }
     }
 
-    if (options.allowDemoPreview) {
+    if (options.allowDemoPreview && process.env.NODE_ENV !== "production") {
       const demo = DEMO_PRODUCTS.find((item) => item.slug === lookupSlug);
       if (demo) {
         return {
@@ -682,7 +682,7 @@ export async function getProductBySlug(
       throw err;
     }
 
-    if (options.allowDemoPreview) {
+    if (options.allowDemoPreview && process.env.NODE_ENV !== "production") {
       const demo = DEMO_PRODUCTS.find((item) => item.slug === lookupSlug);
       if (demo) {
         return {

@@ -1,18 +1,60 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Zap, Ticket, UtensilsCrossed, Clock } from "lucide-react";
-import { getActiveCategories } from "@/lib/data/menu";
+import { Zap, Ticket, UtensilsCrossed, Clock, MapPin, Phone, ArrowRight } from "lucide-react";
+import { getActiveCategories, getAllActiveProducts } from "@/lib/data/menu";
+import { getPublicBusinessInfo } from "@/lib/data/business";
 import { CategoryCard } from "@/components/customer/CategoryCard";
+import { ProductCard } from "@/components/customer/ProductCard";
 import { CheckerboardStrip } from "@/components/shared/CheckerboardStrip";
 import { HomepageTrackBanner } from "@/components/customer/HomepageTrackBanner";
 
 export const dynamic = "force-dynamic";
 
 export default async function CustomerHomePage() {
-  const categories = await getActiveCategories();
+  const [categories, { products }, businessInfo] = await Promise.all([
+    getActiveCategories(),
+    getAllActiveProducts(),
+    getPublicBusinessInfo(),
+  ]);
+
+  const featuredProducts = products
+    .filter((p) => p.is_signature)
+    .slice(0, 6);
+  const displayFeatured =
+    featuredProducts.length > 0 ? featuredProducts : products.slice(0, 6);
+
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "Restaurant",
+    name: businessInfo.brandName,
+    url: businessInfo.websiteUrl,
+    telephone: businessInfo.phone,
+    servesCuisine: ["Burgers", "Beverages"],
+    priceRange: "₹",
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: "Opposite Al Razi Restaurant",
+      addressLocality: businessInfo.city,
+      addressRegion: businessInfo.state,
+      postalCode: businessInfo.pinCode,
+      addressCountry: "IN",
+    },
+    openingHoursSpecification: [
+      {
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: ["Saturday", "Sunday"],
+        opens: "16:00",
+        closes: "21:00",
+      },
+    ],
+  };
 
   return (
     <div className="flex flex-col pb-6 overflow-hidden w-full">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
       {/* ==================================================================== */}
       {/* 1. HERO SECTION (Matching Image 1 Reference) */}
       {/* ==================================================================== */}
@@ -135,6 +177,76 @@ export default async function CustomerHomePage() {
           {categories.map((category) => (
             <CategoryCard key={category.id} category={category} />
           ))}
+        </div>
+      </section>
+
+      {/* ==================================================================== */}
+      {/* 5. FEATURED MENU ITEMS (Live Database Catalog) */}
+      {/* ==================================================================== */}
+      {displayFeatured.length > 0 && (
+        <section className="w-full max-w-md sm:max-w-2xl lg:max-w-4xl mx-auto px-3 sm:px-6 pt-2 pb-6">
+          <div className="flex items-center justify-between mb-3">
+            <div>
+              <span className="text-[11px] font-bold uppercase tracking-widest text-[#8B1E1E]">
+                Fresh Off The Flat-Top
+              </span>
+              <h2 className="font-script font-bold text-2xl sm:text-3xl text-[#220707]">
+                Featured Specials
+              </h2>
+            </div>
+            <Link
+              href="/menu"
+              className="inline-flex items-center gap-1 text-xs font-bold text-[#8B1E1E] hover:underline"
+            >
+              <span>Full Menu ({products.length})</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+
+          <div className="flex flex-col gap-3">
+            {displayFeatured.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* ==================================================================== */}
+      {/* 6. STORE HOURS & LOCATION STRIP */}
+      {/* ==================================================================== */}
+      <section className="w-full max-w-md sm:max-w-2xl lg:max-w-4xl mx-auto px-3 sm:px-6 pb-4">
+        <div className="rounded-2xl bg-[#FAF4EA] border border-[#8B1E1E]/25 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
+          <div className="space-y-1.5 text-xs text-[#523A36]">
+            <p className="font-display font-bold text-sm text-[#220707]">
+              Visit or Contact {businessInfo.brandName}
+            </p>
+            <p className="flex items-start gap-1.5">
+              <MapPin className="w-3.5 h-3.5 text-[#8B1E1E] shrink-0 mt-0.5" />
+              <span>{businessInfo.address}</span>
+            </p>
+            <p className="flex items-center gap-1.5">
+              <Clock className="w-3.5 h-3.5 text-[#8B1E1E] shrink-0" />
+              <span>
+                {businessInfo.openingHoursSummary} ({businessInfo.weekdayStatusSummary})
+              </span>
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <a
+              href={businessInfo.phoneHref}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#8B1E1E] text-[#FDF8F0] font-bold text-xs hover:bg-[#701515] transition-colors"
+            >
+              <Phone className="w-3.5 h-3.5" />
+              <span>{businessInfo.phone}</span>
+            </a>
+            <Link
+              href="/contact"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#8B1E1E]/30 bg-white text-[#8B1E1E] font-bold text-xs hover:bg-[#8B1E1E]/5 transition-colors"
+            >
+              <span>Contact Us</span>
+            </Link>
+          </div>
         </div>
       </section>
     </div>

@@ -118,15 +118,6 @@ export function MenuListingClient({
                   View All Categories
                 </button>
               )}
-
-              {!isDemoPreview && (
-                <Link
-                  href="/menu?preview=demo"
-                  className="text-xs font-semibold text-[#8B1E1E] hover:underline px-3 py-1.5"
-                >
-                  Inspect Sample Preview →
-                </Link>
-              )}
             </div>
           </div>
         )}

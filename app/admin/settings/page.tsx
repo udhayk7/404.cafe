@@ -29,9 +29,9 @@ export default function AdminSettingsPage() {
   const [userRole, setUserRole] = useState("owner");
 
   // Real Database Backed Settings State
-  const [storeName, setStoreName] = useState("404.cafe Central Outlet");
-  const [phone, setPhone] = useState("+91 98765 43210");
-  const [address, setAddress] = useState("404 Retro Lane, Central Diner Hub, India");
+  const [storeName, setStoreName] = useState("404.cafe");
+  const [phone, setPhone] = useState("+91 9778568601");
+  const [address, setAddress] = useState("Opposite Al Razi Restaurant, Thiruvalla, Kerala – 689107, India");
   const [isOrderingPaused, setIsOrderingPaused] = useState(false);
   const [pauseReason, setPauseReason] = useState("");
   const [estimatedWaitTime, setEstimatedWaitTime] = useState(15);

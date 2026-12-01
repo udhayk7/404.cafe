@@ -102,13 +102,6 @@ export default async function CustomerCategoryPage({
                 >
                   Browse Other Categories
                 </Link>
-
-                <Link
-                  href={`/menu/${category.slug}?preview=demo`}
-                  className="text-xs font-semibold text-[#8B1E1E] hover:underline px-3 py-1.5"
-                >
-                  Inspect Sample Preview →
-                </Link>
               </div>
             </div>
           )}

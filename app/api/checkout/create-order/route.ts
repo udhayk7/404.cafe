@@ -370,8 +370,8 @@ export async function POST(req: NextRequest) {
         {
           success: false,
           error: isConfigIssue
-            ? "Payment gateway is not yet configured. Please configure Cashfree credentials."
-            : "Failed to initiate payment session with Cashfree. Please try again.",
+            ? "Online payments are currently being activated. Please call +91 9778568601 for order assistance."
+            : "Failed to initiate payment session. Please try again.",
         },
         { status: isConfigIssue ? 503 : 502 }
       );

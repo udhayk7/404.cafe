@@ -237,6 +237,16 @@ export async function PATCH(request: NextRequest) {
       updateObj.minimum_order_value = minVal;
     }
 
+    if (body.operatingHours !== undefined) {
+      if (!body.operatingHours || typeof body.operatingHours !== "object" || Array.isArray(body.operatingHours)) {
+        return NextResponse.json(
+          { error: "operatingHours must be a valid schedule object.", code: "BAD_REQUEST" },
+          { status: 400 }
+        );
+      }
+      updateObj.operating_hours = body.operatingHours;
+    }
+
     if (Object.keys(updateObj).length === 1 && !body.phoneNumber && !body.address) {
       return NextResponse.json(
         { error: "No updatable settings fields provided.", code: "BAD_REQUEST" },
