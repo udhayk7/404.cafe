@@ -5,6 +5,7 @@ import Image from "next/image";
 import { X, Check, Plus, Minus, Sparkles, Utensils, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatCurrency } from "@/lib/utils";
+import { resolveProductImageUrl } from "@/lib/menu/image-fallbacks";
 import { useCart } from "@/lib/cart/cart-context";
 import type { MenuProduct, MenuProductVariant, MenuCustomisationGroup } from "@/lib/data/menu";
 import type { Product } from "@/lib/demo-data";
@@ -139,9 +140,11 @@ export function QuickCustomiseModal({
       }
     });
 
-    const imageUrl =
-      ("imageUrl" in product ? product.imageUrl : product.image_url) ||
-      "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80";
+    const imageUrl = resolveProductImageUrl({
+      imageUrl: "imageUrl" in product ? product.imageUrl : product.image_url,
+      categorySlug: product.categorySlug,
+      productName: product.name,
+    }) || "";
 
     const cleanName = product.name.replace(" [Placeholder]", "");
 
@@ -169,9 +172,11 @@ export function QuickCustomiseModal({
     }
   }
 
-  const imageUrl =
-    ("imageUrl" in product ? product.imageUrl : product.image_url) ||
-    "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80";
+  const imageUrl = resolveProductImageUrl({
+    imageUrl: "imageUrl" in product ? product.imageUrl : product.image_url,
+    categorySlug: product.categorySlug,
+    productName: product.name,
+  });
   const cleanName = product.name.replace(" [Placeholder]", "");
 
   return (

@@ -7,6 +7,7 @@ import { useState } from "react";
 import type { Product } from "@/lib/demo-data";
 import type { MenuProduct } from "@/lib/data/menu";
 import { formatCurrency } from "@/lib/utils";
+import { resolveProductImageUrl } from "@/lib/menu/image-fallbacks";
 import { useCart } from "@/lib/cart/cart-context";
 import { QuickCustomiseModal } from "./QuickCustomiseModal";
 
@@ -39,9 +40,11 @@ export function ProductCard({ product, compact = false, isDemoPreview = false }:
   const basePrice = product.basePrice ?? (variants[0] ? variants[0].price : 0);
   const currentPrice = currentVariant ? currentVariant.price : basePrice;
 
-  const imageUrl =
-    ("imageUrl" in product ? product.imageUrl : product.image_url) ||
-    "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80";
+  const imageUrl = resolveProductImageUrl({
+    imageUrl: "imageUrl" in product ? product.imageUrl : product.image_url,
+    categorySlug: product.categorySlug,
+    productName: product.name,
+  });
 
   const isSignature =
     "isSignature" in product
@@ -104,7 +107,7 @@ export function ProductCard({ product, compact = false, isDemoPreview = false }:
       productId: product.id,
       productName: cleanName,
       productSlug: product.slug,
-      imageUrl,
+      imageUrl: imageUrl || "",
       variantId: currentVariant.id,
       variantName: currentVariant.name.replace(" [Placeholder]", ""),
       baseVariantPrice: currentVariant.price,

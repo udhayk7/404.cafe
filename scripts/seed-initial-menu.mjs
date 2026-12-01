@@ -7,6 +7,8 @@
 //     node scripts/seed-initial-menu.mjs --dry-run
 //   Production write (requires explicit --execute flag):
 //     node scripts/seed-initial-menu.mjs --execute
+//   Populate missing image_url values on existing products without overwriting custom URLs:
+//     node scripts/seed-initial-menu.mjs --execute --update-missing-images
 // ============================================================================
 
 import fs from "node:fs";
@@ -19,6 +21,7 @@ const PRIMARY_OUTLET_ID = "00000000-0000-0000-0000-000000000001";
 const args = new Set(process.argv.slice(2));
 const isExecute = args.has("--execute");
 const isDryRun = !isExecute || args.has("--dry-run");
+const updateMissingImages = args.has("--update-missing-images");
 
 function loadEnvLocal() {
   const envPath = path.resolve(process.cwd(), ".env.local");
@@ -55,6 +58,7 @@ const INITIAL_CATALOG = [
     isVeg: false,
     isSignature: true,
     displayOrder: 1,
+    imageUrl: "https://images.unsplash.com/photo-1625813506062-0aeb1d7a094b?auto=format&fit=crop&w=800&q=80",
     description: "Crispy golden-fried chicken fillet layered with fresh lettuce and house burger sauce in a toasted bun.",
   },
   {
@@ -64,6 +68,7 @@ const INITIAL_CATALOG = [
     isVeg: false,
     isSignature: false,
     displayOrder: 2,
+    imageUrl: "https://images.unsplash.com/photo-1586190848861-99aa4a171e90?auto=format&fit=crop&w=800&q=80",
     description: "Crunchy spiced chicken fillet topped with crisp greens and fiery diner-style sauce on a toasted bun.",
   },
   {
@@ -73,6 +78,7 @@ const INITIAL_CATALOG = [
     isVeg: false,
     isSignature: false,
     displayOrder: 3,
+    imageUrl: "https://images.unsplash.com/photo-1565299507177-b0ac66763828?auto=format&fit=crop&w=800&q=80",
     description: "Two crispy chicken fillets stacked high with melted cheese, crisp lettuce, and signature burger sauce.",
   },
 
@@ -84,6 +90,7 @@ const INITIAL_CATALOG = [
     isVeg: false,
     isSignature: true,
     displayOrder: 1,
+    imageUrl: "https://images.unsplash.com/photo-1586190848861-99aa4a171e90?auto=format&fit=crop&w=800&q=80",
     description: "Flat-top seared smashed chicken patty with crisp seared edges, melted cheese, and classic diner sauce.",
   },
   {
@@ -93,6 +100,7 @@ const INITIAL_CATALOG = [
     isVeg: false,
     isSignature: false,
     displayOrder: 2,
+    imageUrl: "https://images.unsplash.com/photo-1553979459-d2229ba7433b?auto=format&fit=crop&w=800&q=80",
     description: "Smashed chicken patty glazed in smoky barbecue sauce with melted cheese and crisp diner toppings.",
   },
   {
@@ -102,6 +110,7 @@ const INITIAL_CATALOG = [
     isVeg: false,
     isSignature: false,
     displayOrder: 3,
+    imageUrl: "https://images.unsplash.com/photo-1625813506062-0aeb1d7a094b?auto=format&fit=crop&w=800&q=80",
     description: "Seared smashed chicken patty finished with vibrant herb chimichurri and melted cheese on a toasted bun.",
   },
 
@@ -113,6 +122,7 @@ const INITIAL_CATALOG = [
     isVeg: false,
     isSignature: true,
     displayOrder: 1,
+    imageUrl: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=800&q=80",
     description: "Flat-top seared smashed beef patty with lace-crisp edges, melted cheese, pickles, and house sauce.",
   },
   {
@@ -122,6 +132,7 @@ const INITIAL_CATALOG = [
     isVeg: false,
     isSignature: true,
     displayOrder: 2,
+    imageUrl: "https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=800&q=80",
     description: "Our signature house-special smashed beef burger layered with melted cheese and 404.cafe house sauce.",
   },
   {
@@ -131,6 +142,7 @@ const INITIAL_CATALOG = [
     isVeg: false,
     isSignature: false,
     displayOrder: 3,
+    imageUrl: "https://images.unsplash.com/photo-1553979459-d2229ba7433b?auto=format&fit=crop&w=800&q=80",
     description: "Crisp-edged smashed beef patty paired with smoky barbecue glaze and melted cheese in a toasted bun.",
   },
   {
@@ -140,6 +152,7 @@ const INITIAL_CATALOG = [
     isVeg: false,
     isSignature: false,
     displayOrder: 4,
+    imageUrl: "https://images.unsplash.com/photo-1571091718767-18b5b1457add?auto=format&fit=crop&w=800&q=80",
     description: "Seared smashed beef patty topped with fresh herb chimichurri and melted cheese on a warm bun.",
   },
   {
@@ -149,6 +162,7 @@ const INITIAL_CATALOG = [
     isVeg: false,
     isSignature: false,
     displayOrder: 5,
+    imageUrl: "https://images.unsplash.com/photo-1586816001966-79b736744398?auto=format&fit=crop&w=800&q=80",
     description: "Flat-top smashed beef patty with zesty sliced jalapeños, melted cheese, and house burger sauce.",
   },
   {
@@ -158,6 +172,7 @@ const INITIAL_CATALOG = [
     isVeg: false,
     isSignature: false,
     displayOrder: 6,
+    imageUrl: "https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?auto=format&fit=crop&w=800&q=80",
     description: "Savory smashed beef patty topped with sautéed mushrooms, melted cheese, and creamy diner sauce.",
   },
 
@@ -169,6 +184,7 @@ const INITIAL_CATALOG = [
     isVeg: false,
     isSignature: false,
     displayOrder: 1,
+    imageUrl: "https://images.unsplash.com/photo-1586816001966-79b736744398?auto=format&fit=crop&w=800&q=80",
     description: "Hearty burger loaded with seasoned chicken sausage, melted cheese, and signature diner sauces.",
   },
   {
@@ -178,6 +194,7 @@ const INITIAL_CATALOG = [
     isVeg: false,
     isSignature: true,
     displayOrder: 2,
+    imageUrl: "https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?auto=format&fit=crop&w=800&q=80",
     description: "Tall, heavily stacked burger built with layered patties, melted cheese, and bold house sauces.",
   },
   {
@@ -187,6 +204,7 @@ const INITIAL_CATALOG = [
     isVeg: false,
     isSignature: true,
     displayOrder: 3,
+    imageUrl: "https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=800&q=80",
     description: "Our biggest triple-stacked loaded burger with extra melted cheese and signature diner toppings.",
   },
 
@@ -198,6 +216,7 @@ const INITIAL_CATALOG = [
     isVeg: true,
     isSignature: false,
     displayOrder: 1,
+    imageUrl: "https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=800&q=80",
     description: "Chilled sparkling refresher muddled with fresh garden mint and zesty lime.",
   },
   {
@@ -207,6 +226,7 @@ const INITIAL_CATALOG = [
     isVeg: true,
     isSignature: false,
     displayOrder: 2,
+    imageUrl: "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=800&q=80",
     description: "Vibrant citrus-mint sparkling cooler with crisp blue curaçao flavor served ice cold.",
   },
   {
@@ -216,6 +236,7 @@ const INITIAL_CATALOG = [
     isVeg: true,
     isSignature: false,
     displayOrder: 3,
+    imageUrl: "https://images.unsplash.com/photo-1536935338788-846bb9981813?auto=format&fit=crop&w=800&q=80",
     description: "Sweet strawberry-infused sparkling cooler balanced with fresh mint and lime.",
   },
   {
@@ -225,6 +246,7 @@ const INITIAL_CATALOG = [
     isVeg: true,
     isSignature: false,
     displayOrder: 4,
+    imageUrl: "https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=800&q=80",
     description: "Crisp tangy green apple sparkling refresher finished with cool mint and lime.",
   },
   {
@@ -234,6 +256,7 @@ const INITIAL_CATALOG = [
     isVeg: true,
     isSignature: true,
     displayOrder: 5,
+    imageUrl: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=800&q=80",
     description: "Tropical passion fruit sparkling cooler blended with fresh mint and citrus.",
   },
 ];
@@ -292,7 +315,7 @@ async function main() {
   // 3. Fetch existing products and variants
   const { data: existingProducts, error: prodErr } = await supabase
     .from("products")
-    .select("id, name, slug, category_id, product_variants(id, name, price)")
+    .select("id, name, slug, category_id, image_url, product_variants(id, name, price)")
     .eq("outlet_id", PRIMARY_OUTLET_ID);
 
   if (prodErr) {
@@ -305,6 +328,7 @@ async function main() {
   const summary = {
     insertedProducts: [],
     insertedVariants: [],
+    updatedImages: [],
     skippedProducts: [],
     conflicts: [],
   };
@@ -323,6 +347,17 @@ async function main() {
           slug,
           reason: `Exists in another category (${existing.category_id})`,
         });
+      }
+
+      if (updateMissingImages && !existing.image_url && item.imageUrl) {
+        if (!isDryRun) {
+          const { error: imgErr } = await supabase
+            .from("products")
+            .update({ image_url: item.imageUrl, updated_at: new Date().toISOString() })
+            .eq("id", existing.id);
+          if (imgErr) throw new Error(`Image update failed for ${item.name}: ${imgErr.message}`);
+        }
+        summary.updatedImages.push(`${item.name} -> ${item.imageUrl}`);
       }
 
       const existingVariants = existing.product_variants || [];
@@ -356,7 +391,7 @@ async function main() {
           name: item.name,
           slug,
           description: item.description,
-          image_url: null,
+          image_url: item.imageUrl || null,
           is_veg: item.isVeg,
           is_active: true,
           is_signature: item.isSignature,
@@ -390,16 +425,13 @@ async function main() {
   console.log("--- Summary ---");
   console.log(`Products to insert / inserted : ${summary.insertedProducts.length}`);
   console.log(`Variants added to existing    : ${summary.insertedVariants.length}`);
+  console.log(`Missing image_urls populated  : ${summary.updatedImages.length}`);
   console.log(`Existing products skipped     : ${summary.skippedProducts.length}`);
   console.log(`Conflicts                     : ${summary.conflicts.length}`);
 
-  if (summary.insertedProducts.length > 0) {
-    console.log("\nProducts:");
-    for (const line of summary.insertedProducts) console.log(`  + ${line}`);
-  }
-  if (summary.skippedProducts.length > 0) {
-    console.log("\nSkipped:");
-    for (const line of summary.skippedProducts) console.log(`  = ${line}`);
+  if (summary.updatedImages.length > 0) {
+    console.log("\nUpdated Missing Images:");
+    for (const line of summary.updatedImages) console.log(`  * ${line}`);
   }
   if (summary.conflicts.length > 0) {
     console.log("\nConflicts:");

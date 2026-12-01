@@ -19,6 +19,7 @@ import type { MenuProduct } from "@/lib/data/menu";
 import type { CartCustomisation } from "@/types/cart";
 import { useCart } from "@/lib/cart/cart-context";
 import { formatCurrency, cn } from "@/lib/utils";
+import { resolveProductImageUrl } from "@/lib/menu/image-fallbacks";
 import { Button } from "@/components/ui/button";
 
 interface ProductDetailsClientProps {
@@ -180,9 +181,11 @@ export function ProductDetailsClient({
     }
   };
 
-  const imageUrl =
-    product.image_url ||
-    "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=800&q=80";
+  const imageUrl = resolveProductImageUrl({
+    imageUrl: product.image_url,
+    categorySlug: product.categorySlug,
+    productName: product.name,
+  });
 
   const cleanName = product.name.replace(" [Placeholder]", "");
   const cleanDescription = (
